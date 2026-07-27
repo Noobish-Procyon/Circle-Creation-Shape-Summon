@@ -5,7 +5,7 @@
 function saveGame() {
     const data = {
         x: p.x,
-        y: p.y,
+        y: p.y, 
         r: p.r,
         s: p.s,
         hp: p.hp,
