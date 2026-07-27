@@ -1,20 +1,40 @@
 // =========================
-// SAVE SYSTEM (MODULAR)
+// SAVE SYSTEM FOR SHAPE SUMMONER
 // =========================
 
 function saveGame() {
     const data = {
-        speed: player.speed,
-        damage: player.damage,
-        mana: player.mana,
-        manaRegen: player.manaRegen,
-        hp: player.hp,
-        maxHP: player.maxHP,
-        hpRegen: player.hpRegen,
-        level: player.level,
-        xp: player.xp,
-        class: player.className,   // if your game uses classes
-        upgrades: player.upgrades  // if your game tracks upgrades
+        // Player stats
+        x: p.x,
+        y: p.y,
+        r: p.r,
+        s: p.s,
+        hp: p.hp,
+        maxHp: p.maxHp,
+        regen: p.regen,
+        mana: p.mana,
+        maxMana: p.maxMana,
+        mRegen: p.mRegen,
+        lvl: p.lvl,
+        xp: p.xp,
+        xpNext: p.xpNext,
+        dmg: p.dmg,
+        sCost: p.sCost,
+        shCost: p.shCost,
+        spdBoost: p.spdBoost,
+        multi: p.multi,
+        multiCount: p.multiCount,
+        shootDelay: p.shootDelay,
+
+        // Summons
+        summons: sums.map(s => ({
+            x: s.x,
+            y: s.y,
+            r: s.r,
+            col: s.col,
+            sh: s.sh,
+            hp: s.hp
+        }))
     };
 
     localStorage.setItem("ShapeSummonSave", JSON.stringify(data));
@@ -26,22 +46,43 @@ function loadGame() {
 
     const data = JSON.parse(raw);
 
-    player.speed = data.speed ?? player.speed;
-    player.damage = data.damage ?? player.damage;
-    player.mana = data.mana ?? player.mana;
-    player.manaRegen = data.manaRegen ?? player.manaRegen;
-    player.hp = data.hp ?? player.hp;
-    player.maxHP = data.maxHP ?? player.maxHP;
-    player.hpRegen = data.hpRegen ?? player.hpRegen;
-    player.level = data.level ?? player.level;
-    player.xp = data.xp ?? player.xp;
+    // Restore player
+    Object.assign(p, {
+        x: data.x ?? p.x,
+        y: data.y ?? p.y,
+        r: data.r ?? p.r,
+        s: data.s ?? p.s,
+        hp: data.hp ?? p.hp,
+        maxHp: data.maxHp ?? p.maxHp,
+        regen: data.regen ?? p.regen,
+        mana: data.mana ?? p.mana,
+        maxMana: data.maxMana ?? p.maxMana,
+        mRegen: data.mRegen ?? p.mRegen,
+        lvl: data.lvl ?? p.lvl,
+        xp: data.xp ?? p.xp,
+        xpNext: data.xpNext ?? p.xpNext,
+        dmg: data.dmg ?? p.dmg,
+        sCost: data.sCost ?? p.sCost,
+        shCost: data.shCost ?? p.shCost,
+        spdBoost: data.spdBoost ?? p.spdBoost,
+        multi: data.multi ?? p.multi,
+        multiCount: data.multiCount ?? p.multiCount,
+        shootDelay: data.shootDelay ?? p.shootDelay
+    });
 
-    if (data.class) player.className = data.class;
-    if (data.upgrades) player.upgrades = data.upgrades;
+    // Restore summons
+    sums = data.summons?.map(s => ({
+        x: s.x,
+        y: s.y,
+        r: s.r,
+        col: s.col,
+        sh: s.sh,
+        hp: s.hp
+    })) ?? [];
 }
 
-// Auto‑load on start
+// Load on start
 window.addEventListener("load", loadGame);
 
-// Auto‑save every 5 seconds
+// Auto-save every 5 seconds
 setInterval(saveGame, 5000);
