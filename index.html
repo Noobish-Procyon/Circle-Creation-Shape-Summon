@@ -28,99 +28,6 @@ const up=[
 
 onmousemove=e=>{lastX=e.clientX;lastY=e.clientY};
 
-
-
-// =====================================================
-// ⭐ SAVE SYSTEM INSERTED HERE ⭐
-// =====================================================
-
-function saveGame() {
-    const data = {
-        x: p.x,
-        y: p.y,
-        r: p.r,
-        s: p.s,
-        hp: p.hp,
-        maxHp: p.maxHp,
-        regen: p.regen,
-        mana: p.mana,
-        maxMana: p.maxMana,
-        mRegen: p.mRegen,
-        lvl: p.lvl,
-        xp: p.xp,
-        xpNext: p.xpNext,
-        dmg: p.dmg,
-        sCost: p.sCost,
-        shCost: p.shCost,
-        spdBoost: p.spdBoost,
-        multi: p.multi,
-        multiCount: p.multiCount,
-        shootDelay: p.shootDelay,
-
-        summons: sums.map(s => ({
-            x: s.x,
-            y: s.y,
-            r: s.r,
-            col: s.col,
-            sh: s.sh,
-            hp: s.hp
-        }))
-    };
-
-    localStorage.setItem("ShapeSummonSave", JSON.stringify(data));
-}
-
-function loadGame() {
-    const raw = localStorage.getItem("ShapeSummonSave");
-    if (!raw) return;
-
-    const data = JSON.parse(raw);
-
-    Object.assign(p, {
-        x: data.x ?? p.x,
-        y: data.y ?? p.y,
-        r: data.r ?? p.r,
-        s: data.s ?? p.s,
-        hp: data.hp ?? p.hp,
-        maxHp: data.maxHp ?? p.maxHp,
-        regen: data.regen ?? p.regen,
-        mana: data.mana ?? p.mana,
-        maxMana: data.maxMana ?? p.maxMana,
-        mRegen: data.mRegen ?? p.mRegen,
-        lvl: data.lvl ?? p.lvl,
-        xp: data.xp ?? p.xp,
-        xpNext: data.xpNext ?? p.xpNext,
-        dmg: data.dmg ?? p.dmg,
-        sCost: data.sCost ?? p.sCost,
-        shCost: data.shCost ?? p.shCost,
-        spdBoost: data.spdBoost ?? p.spdBoost,
-        multi: data.multi ?? p.multi,
-        multiCount: data.multiCount ?? p.multiCount,
-        shootDelay: data.shootDelay ?? p.shootDelay
-    });
-
-    sums = data.summons?.map(s => ({
-        x: s.x,
-        y: s.y,
-        r: s.r,
-        col: s.col,
-        sh: s.sh,
-        hp: s.hp
-    })) ?? [];
-}
-
-// Auto-load on start
-window.addEventListener("load", loadGame);
-
-// Auto-save every 5 seconds
-setInterval(saveGame, 5000);
-
-// =====================================================
-// ⭐ END SAVE SYSTEM ⭐
-// =====================================================
-
-
-
 function spBoss(){
  let E=Math.random()<0.3;
  boss={x:Math.random()*c.width,y:Math.random()*c.height,
@@ -248,4 +155,57 @@ function upd(){
   if(keys["s"]||keys["S"])p.y+=p.s;
   if(keys["a"]||keys["A"])p.x-=p.s;
   if(keys["d"]||keys["D"])p.x+=p.s;
-  p.hp=Math.min(p.maxHp
+  p.hp=Math.min(p.maxHp,p.hp+p.regen);
+  p.mana=Math.min(p.maxMana,p.mana+p.mRegen);
+ }
+
+ if(boss&&!dead&&!choose){
+  let a=Math.atan2(p.y-boss.y,p.x-boss.x);
+  for(let i=0;i<sums.length;i++){
+   if(!boss)break;
+   let s=sums[i],d=Math.hypot(boss.x-s.x,boss.y-s.y);
+   if(d<boss.r+s.r){
+    s.hp-=0.2;
+    if(s.hp<=0){sums.splice(i,1);i--;}
+    a+=Math.PI/2;
+   }
+  }
+  if(boss){
+   boss.x+=Math.cos(a)*boss.s;
+   boss.y+=Math.sin(a)*boss.s;
+  }
+  boss.cd--;
+  if(boss.cd<=0){
+   let ba=Math.atan2(p.y-boss.y,p.x-boss.x);
+   bShots.push({x:boss.x,y:boss.y,r:8,sp:5,
+   dx:Math.cos(ba),dy:Math.sin(ba),
+   col:boss.elite?"magenta":"orange",
+   dmg:boss.elite?4:2});
+   boss.cd=boss.elite?40:60;
+  }
+ }
+
+ shots.forEach(s=>{s.x+=s.dx*s.sp;s.y+=s.dy*s.sp;});
+ bShots.forEach(b=>{b.x+=b.dx*b.sp;b.y+=b.dy*b.sp;});
+
+ if(boss){
+  for(let i=shots.length-1;i>=0;i--){
+   if(!boss)break;
+   let s=shots[i],d=Math.hypot(s.x-boss.x,s.y-boss.y);
+   if(d<s.r+boss.r){
+    boss.hp-=s.dmg;shots.splice(i,1);
+    if(boss.hp<=0){
+     let E=boss.elite;boss=null;
+     p.xp+=E?15:10;
+     if(p.xp>=p.xpNext)lvlUp();
+     if(E)offer();
+     break;
+    }
+   }
+  }
+ }
+
+ for(let i=bShots.length-1;i>=0;i--){
+  let b=bShots[i],dp=Math.hypot(b.x-p.x,b.y-p.y);
+  if(dp<b.r+p.r){
+   p.hp
